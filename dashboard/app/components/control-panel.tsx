@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { ControlDevice } from "@/lib/control";
 import { clockLabel, dailySchedule, displayControlState, scheduleSummary, secondsLabel } from "@/lib/control-ui";
+import { startVisibleInterval } from "@/lib/visible-interval";
 
 type DeviceList = { devices: ControlDevice[]; configured: boolean; unlocked: boolean };
 
@@ -36,8 +37,8 @@ export function ControlPanel({ defaultDeviceId }: { defaultDeviceId?: string }) 
   }, []);
   useEffect(() => {
     const first = setTimeout(() => { void refresh(); }, 0);
-    const timer = setInterval(() => { void refresh(); }, 30_000);
-    return () => { clearTimeout(first); clearInterval(timer); };
+    const stop = startVisibleInterval(() => { void refresh(); }, 30_000);
+    return () => { clearTimeout(first); stop(); };
   }, [refresh]);
 
   async function perform(action: () => Promise<void>) {
